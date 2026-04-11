@@ -1,142 +1,212 @@
 import tkinter as tk
-from tkinter import ttk
-from data import save_expense
-from data import load_expenses
+from tkinter import ttk, messagebox
 from tkcalendar import DateEntry
+import matplotlib.pyplot as plt
+
+from data import *
+from logic import *
 
 root = tk.Tk()
-root.title("Smart Student Finance System")
-root.geometry("500x500")
+root.title("Smart Finance System")
+root.geometry("520x550")
 root.configure(bg="#f5f5f5")
 
-title = tk.Label(
-    root,
-    text="Smart Finance System",
-    font=("Arial",18,"bold"),
-    bg="#f5f5f5"
-)
-title.pack(pady=20)
+tk.Label(root, text="Smart Finance System",
+         font=("Arial", 18, "bold"),
+         bg="#f5f5f5").pack(pady=20)
 
+frame = tk.Frame(root, bg="#f5f5f5")
+frame.pack()
+
+btn_style = {"font": ("Arial", 12), "width": 22, "bg": "#4CAF50", "fg": "white"}
+
+
+# ---------------- ADD EXPENSE ----------------
 def add_expense():
-    add_window = tk.Toplevel(root)  
-    add_window.title("Add Expense")
-    add_window.geometry("300x300")
+    win = tk.Toplevel(root)
+    win.title("Add Expense")
+    win.geometry("320x400")
 
-    # Amount
-    tk.Label(add_window, text="Amount").pack()
-    amount_entry = tk.Entry(add_window)
+    tk.Label(win, text="Amount").pack()
+    amount_entry = tk.Entry(win)
     amount_entry.pack()
 
-    # Category (DROPDOWN 🔥)
-    tk.Label(add_window, text="Category").pack()
-
+    tk.Label(win, text="Category").pack()
     category_dropdown = ttk.Combobox(
-        add_window,
+        win,
         values=["Food", "Travel", "Shopping", "Bills", "Others"]
     )
     category_dropdown.pack()
 
-    # Date
-    tk.Label(add_window, text="Date").pack()
-    date_entry = DateEntry(
-        add_window,
-        width=20,
-        background="darkblue",
-        foreground="white",
-        borderwidth=2
-    )
-    date_entry.pack()
-    
+    custom_entry = tk.Entry(win)
+    custom_entry.pack()
+    custom_entry.insert(0, "Enter custom category")
 
-    # Description
-    tk.Label(add_window, text="Description").pack()
-    desc_entry = tk.Entry(add_window)
+    tk.Label(win, text="Date").pack()
+    date_entry = DateEntry(win)
+    date_entry.pack()
+
+    tk.Label(win, text="Description").pack()
+    desc_entry = tk.Entry(win)
     desc_entry.pack()
 
-    # Save button
     def save():
         amount = amount_entry.get()
         category = category_dropdown.get()
+        custom = custom_entry.get()
         date = date_entry.get()
         desc = desc_entry.get()
 
-        save_expense(amount, category, date, desc)   # save to file
+        if not amount or not category:
+            messagebox.showerror("Error", "All fields required")
+            return
 
-        print("Expense Saved")
+        try:
+            amount = float(amount)
+        except:
+            messagebox.showerror("Error", "Invalid amount")
+            return
 
-        add_window.destroy()   # closes window after saving
+        if category == "Others":
+            category = custom
 
-    tk.Button(add_window, text="Save", command=save).pack(pady=10)
+        save_expense(amount, category, date, desc)
+        messagebox.showinfo("Success", "Expense Added!")
+        win.destroy()
 
+    tk.Button(win, text="Save", command=save).pack(pady=10)
+
+
+# ---------------- VIEW EXPENSES ----------------
 def view_expenses():
-    view_window = tk.Toplevel(root)
-    view_window.title("View Expenses")
-    view_window.geometry("600x400")
+    win = tk.Toplevel(root)
+    win.geometry("600x400")
 
-    # Frame for table + scrollbar
-    table_frame = tk.Frame(view_window)
-    table_frame.pack(fill="both", expand=True)
+    frame = tk.Frame(win)
+    frame.pack(fill="both", expand=True)
 
-    # Columns
-    columns = ("Amount", "Category", "Date", "Description")
+    tree = ttk.Treeview(frame, columns=("A", "B", "C", "D"), show="headings")
+    for col, name in zip(("A", "B", "C", "D"), ["Amount", "Category", "Date", "Desc"]):
+        tree.heading(col, text=name)
 
-    tree = ttk.Treeview(table_frame, columns=columns, show="headings")
-
-    # Headings
-    tree.heading("Amount", text="Amount")
-    tree.heading("Category", text="Category")
-    tree.heading("Date", text="Date")
-    tree.heading("Description", text="Description")
-
-    # Column width
-    tree.column("Amount", width=100, anchor="center")
-    tree.column("Category", width=120, anchor="center")
-    tree.column("Date", width=120, anchor="center")
-    tree.column("Description", width=200, anchor="w")
-
-    # Scrollbar
-    scrollbar = tk.Scrollbar(table_frame, orient="vertical", command=tree.yview)
-    tree.configure(yscrollcommand=scrollbar.set)
+    scrollbar = tk.Scrollbar(frame, command=tree.yview)
+    tree.configure(yscroll=scrollbar.set)
 
     scrollbar.pack(side="right", fill="y")
     tree.pack(fill="both", expand=True)
 
-    # Load data
-    expenses = load_expenses()
-
-    for expense in expenses:
-        # Format amount with ₹ symbol
+    for exp in load_expenses():
         try:
-            amount = f"₹{float(expense[0]):.2f}"
+            amt = f"₹{float(exp[0]):.2f}"
         except:
-            amount = expense[0]  # fallback if error
+            amt = exp[0]
 
-        category = expense[1]
-        date = expense[2]
-        desc = expense[3]
+        tree.insert("", tk.END, values=(amt, exp[1], exp[2], exp[3]))
 
-        tree.insert("", tk.END, values=(amount, category, date, desc))
+    # DELETE BUTTON
+    def delete_selected():
+        selected = tree.selection()
+        if not selected:
+            return
 
-frame = tk.Frame(root,bg="#f5f5f5")
-frame.pack()
+        index = tree.index(selected[0])
+        data = load_expenses()
+        data.pop(index)
+        overwrite_expenses(data)
 
-btn_style = {
-    "font": ("Arial", 12),
-    "width": 20,
-    "bg": "#4CAF50",
-    "fg": "white"
-}
+        tree.delete(selected[0])
+        messagebox.showinfo("Deleted", "Expense removed")
 
-add_btn = tk.Button(frame,text="Add Expense",command=add_expense,**btn_style)
-add_btn.pack(pady=10)
+    tk.Button(win, text="Delete Selected", command=delete_selected).pack(pady=5)
 
-view_btn = tk.Button(frame,text="View Expenses",command=view_expenses,**btn_style)
-view_btn.pack(pady=10)
 
-# split_btn = tk.Button(frame,text="Split Expenses",command=dummy,**btn_style)
-# split_btn.pack(pady=10)
+# ---------------- CLEAR DATA ----------------
+def clear_all():
+    if messagebox.askyesno("Confirm", "Delete all data?"):
+        clear_expenses()
+        messagebox.showinfo("Done", "All data cleared")
 
-# exit_btn = tk.Button(frame,text="Exit",command=root.quit,**btn_style)
-# exit_btn.pack(pady=10)
+
+# ---------------- ANALYSIS ----------------
+def show_analysis():
+    win = tk.Toplevel(root)
+    win.geometry("450x450")
+
+    total = calculate_total()
+    categories = category_wise()
+    budget = load_budget()
+    alert = budget_alert(total)
+
+    percent = (total / budget * 100) if budget else 0
+    remaining = budget - total if budget else 0
+    highest = highest_category(categories)
+
+    tk.Label(win, text=f"Total: ₹{total:.2f}").pack()
+    tk.Label(win, text=f"Budget Used: {percent:.1f}%").pack()
+
+    if highest:
+        tk.Label(win, text=f"Highest: {highest}").pack()
+
+    for c, a in categories.items():
+        tk.Label(win, text=f"{c}: ₹{a:.2f}").pack()
+
+    tk.Label(win, text=alert).pack()
+
+    if budget:
+        tk.Label(win, text=f"Remaining: ₹{remaining:.2f}").pack()
+
+
+# ---------------- BUDGET ----------------
+def set_budget():
+    win = tk.Toplevel(root)
+    win.geometry("350x200")
+
+    entry = tk.Entry(win)
+    entry.pack(pady=10)
+
+    def save():
+        try:
+            save_budget(float(entry.get()))
+            messagebox.showinfo("Saved", "Budget saved")
+            win.destroy()
+        except:
+            messagebox.showerror("Error", "Invalid input")
+
+    tk.Button(win, text="Save", command=save).pack()
+
+
+# ---------------- GRAPHS ----------------
+def show_graphs():
+    cat = category_wise()
+
+    if not cat:
+        messagebox.showerror("Error", "No data")
+        return
+
+    names = list(cat.keys())
+    values = list(cat.values())
+
+    plt.figure(figsize=(10, 5))
+
+    plt.subplot(1, 2, 1)
+    plt.bar(names, values)
+    plt.title("Spending")
+
+    plt.subplot(1, 2, 2)
+    plt.pie(values, labels=names, autopct="%1.1f%%")
+    plt.title("Distribution")
+
+    plt.tight_layout()
+    plt.show()
+
+
+# ---------------- BUTTONS ----------------
+tk.Button(frame, text="Add Expense", command=add_expense, **btn_style).pack(pady=5)
+tk.Button(frame, text="View Expenses", command=view_expenses, **btn_style).pack(pady=5)
+tk.Button(frame, text="Show Analysis", command=show_analysis, **btn_style).pack(pady=5)
+tk.Button(frame, text="Set Budget", command=set_budget, **btn_style).pack(pady=5)
+tk.Button(frame, text="Show Graphs", command=show_graphs, **btn_style).pack(pady=5)
+tk.Button(frame, text="Clear All Data", command=clear_all, **btn_style).pack(pady=5)
+tk.Button(frame, text="Exit", command=root.quit, **btn_style).pack(pady=5)
 
 root.mainloop()
