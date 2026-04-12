@@ -6,19 +6,22 @@ import matplotlib.pyplot as plt
 from data import *
 from logic import *
 
+def make_separator(parent):
+    tk.Frame(parent, bg="lightgray", height=1).pack(fill="x", pady=8)
+    
 root = tk.Tk()
 root.title("Smart Finance System")
 root.geometry("520x550")
 root.configure(bg="#f5f5f5")
 
 tk.Label(root, text="Smart Finance System",
-         font=("Arial", 18, "bold"),
+         font=("Courier", 18, "bold"),
          bg="#f5f5f5").pack(pady=20)
 
 frame = tk.Frame(root, bg="#f5f5f5")
 frame.pack()
 
-btn_style = {"font": ("Arial", 12), "width": 22, "bg": "#4CAF50", "fg": "white"}
+btn_style = {"font": ("Courier", 12), "width": 22, "bg": "#4CAF50", "fg": "white"}
 
 
 # ---------------- ADD EXPENSE ----------------
@@ -141,19 +144,36 @@ def show_analysis():
     remaining = budget - total if budget else 0
     highest = highest_category(categories)
 
-    tk.Label(win, text=f"Total: ₹{total:.2f}").pack()
-    tk.Label(win, text=f"Budget Used: {percent:.1f}%").pack()
+    tk.Label(win, text="Expense Analysis", font=("Courier", 20, "bold"), bg="white").pack(pady=10)    
+
+    tk.Label(win, text=f"Total Spending: ₹{total:.2f}",font=("Courier", 12)).pack()
+    tk.Label(win, text=f"Budget Used: {percent:.1f}%",font=("Courier", 12)).pack()
 
     if highest:
-        tk.Label(win, text=f"Highest: {highest}").pack()
+        tk.Label(win, text=f"Highest Spending: {highest}",font=("Courier", 12)).pack()
+
+    make_separator(win)
+
+    tk.Label(win, text="Category Breakdown:", font=("Courier", 14, "bold"), fg="blue", bg="white").pack(pady=10)
 
     for c, a in categories.items():
-        tk.Label(win, text=f"{c}: ₹{a:.2f}").pack()
+        tk.Label(win, text=f"{c}: ₹{a:.2f}",font=("Courier", 12)).pack()
 
-    tk.Label(win, text=alert).pack()
+    make_separator(win)
+
+    tk.Label(win, text="Budget Status:", font=("Courier", 14, "bold"), fg="blue", bg="white").pack(pady=10)
+
+    if "⚠ Budget Exceeded!" in alert:
+        alert_colour = "#F85149" 
+    elif "⚠ Warning: Near Budget Limit" in alert:
+        alert_colour = "#D29922"
+    else:
+        alert_colour = "#3FB950"
+
+    tk.Label(win, text=alert,font=("Courier", 12,"bold"), fg=alert_colour).pack()
 
     if budget:
-        tk.Label(win, text=f"Remaining: ₹{remaining:.2f}").pack()
+        tk.Label(win, text=f"Remaining: ₹{remaining:.2f}",font=("Courier", 12)).pack()
 
 
 # ---------------- BUDGET ----------------
@@ -201,12 +221,12 @@ def show_graphs():
 
 
 # ---------------- BUTTONS ----------------
-tk.Button(frame, text="Add Expense", command=add_expense, **btn_style).pack(pady=5)
-tk.Button(frame, text="View Expenses", command=view_expenses, **btn_style).pack(pady=5)
-tk.Button(frame, text="Show Analysis", command=show_analysis, **btn_style).pack(pady=5)
-tk.Button(frame, text="Set Budget", command=set_budget, **btn_style).pack(pady=5)
-tk.Button(frame, text="Show Graphs", command=show_graphs, **btn_style).pack(pady=5)
-tk.Button(frame, text="Clear All Data", command=clear_all, **btn_style).pack(pady=5)
-tk.Button(frame, text="Exit", command=root.quit, **btn_style).pack(pady=5)
+tk.Button(frame, text="ADD EXPENSE", command=add_expense, **btn_style).pack(pady=5)
+tk.Button(frame, text="VIEW EXPENSES", command=view_expenses, **btn_style).pack(pady=5)
+tk.Button(frame, text="SET BUDGET", command=set_budget, **btn_style).pack(pady=5)
+tk.Button(frame, text="SHOW ANALYSIS", command=show_analysis, **btn_style).pack(pady=5)
+tk.Button(frame, text="SHOW GRAPHS", command=show_graphs, **btn_style).pack(pady=5)
+tk.Button(frame, text="CLEAR ALL DATA", command=clear_all, **btn_style).pack(pady=5)
+tk.Button(frame, text="EXIT", command=root.quit, **btn_style).pack(pady=5)
 
 root.mainloop()
