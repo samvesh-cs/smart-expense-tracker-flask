@@ -34,11 +34,12 @@ libraries — no database, no web framework, no complexity.
 ```
 finance_app/
 │
-├── main.py          → GUI, user interaction, all windows and buttons
-├── data.py          → File handling (CSV read/write, budget storage)
-├── logic.py         → Calculations (totals, categories, alerts, monthly summary)
-├── expenses.csv     → Auto-created when first expense is saved
-└── budget.txt       → Auto-created when budget is set
+├── main.py              → GUI, user interaction, all windows and buttons
+├── data.py              → File handling (CSV read/write, budget storage)
+├── logic.py             → Calculations (totals, categories, alerts, monthly summary)
+├── requirements.txt     → All third-party libraries needed to run the project
+├── expenses.csv         → Auto-created when first expense is saved
+└── budget.txt           → Auto-created when budget is set
 ```
 
 | File | Responsibility |
@@ -46,6 +47,7 @@ finance_app/
 | `main.py` | Everything the user sees and clicks |
 | `data.py` | Everything related to reading and writing files |
 | `logic.py` | Everything related to calculations and analysis |
+| `requirements.txt` | Lists all libraries so anyone can install them in one command |
 
 ---
 
@@ -68,14 +70,16 @@ finance_app/
 
 ## Technologies Used
 
-| Library | Purpose | Type |
-|---------|---------|------|
-| `tkinter` | Main GUI framework | Python built-in |
-| `ttk` | Styled widgets (Treeview, Combobox) | Python built-in |
-| `csv` | Reading and writing expense data | Python built-in |
-| `os` | File existence and size checks | Python built-in |
-| `tkcalendar` | Date picker widget | Third-party |
-| `matplotlib` | Bar chart and pie chart | Third-party |
+| Library | Version | Purpose | Type |
+|---------|---------|---------|------|
+| `tkinter` | Built-in | Main GUI framework | Python built-in |
+| `ttk` | Built-in | Styled widgets (Treeview, Combobox) | Python built-in |
+| `csv` | Built-in | Reading and writing expense data | Python built-in |
+| `os` | Built-in | File existence and size checks | Python built-in |
+| `tkcalendar` | 1.6.1 | Date picker widget | Third-party |
+| `matplotlib` | 3.10.8 | Bar chart and pie chart | Third-party |
+| `pillow` | 12.2.0 | Image support (used by tkcalendar) | Third-party |
+| `numpy` | 2.4.4 | Numerical support (used by matplotlib) | Third-party |
 
 ---
 
@@ -89,18 +93,18 @@ python --version
 
 You need Python 3.7 or higher.
 
-### Step 2 — Install required third-party libraries
+### Step 2 — Install all required libraries using requirements.txt
 
 ```bash
-pip install tkcalendar matplotlib
+pip install -r requirements.txt
 ```
 
-All other libraries (`tkinter`, `csv`, `os`) come built into Python.
+This installs everything at once — `tkcalendar`, `matplotlib`, and all their dependencies.
 
 ### Step 3 — Place all files in the same folder
 
 ```
-main.py   data.py   logic.py
+main.py   data.py   logic.py   requirements.txt
 ```
 
 ---
