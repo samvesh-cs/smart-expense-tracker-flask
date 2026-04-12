@@ -29,28 +29,29 @@ def add_expense():
     win.geometry("320x400")
     win.configure(bg="#121212")
 
-    tk.Label(win, text="Amount", bg="#121212", fg="#FFFFFF").pack()
-    amount_entry = tk.Entry(win, bg="#1E1E1E", fg="#FFFFFF", insertbackground="#FFFFFF", relief="flat")
-    amount_entry.pack()
+    tk.Label(win, text="Amount",font=("Segoe UI", 12), bg="#121212", fg="#FFFFFF").grid(row=0, column=0, padx=10, pady=10, sticky="nsew")
+    amount_entry = tk.Entry(win, relief="flat")
+    amount_entry.grid(row=0, column=1, padx=10, pady=10, sticky="nsew")
 
-    tk.Label(win, text="Category", bg="#121212", fg="#FFFFFF").pack()
+    tk.Label(win, text="Category", font=("Segoe UI", 12), bg="#121212", fg="#FFFFFF").grid(row=1, column=0, padx=10, pady=10, sticky="nsew")
     category_dropdown = ttk.Combobox(
         win,
+        state="readonly",
         values=["Food", "Travel", "Shopping", "Bills", "Others"]
     )
-    category_dropdown.pack()
+    category_dropdown.grid(row=1, column=1, padx=10, pady=10, sticky="nsew")
 
-    custom_entry = tk.Entry(win, bg="#1E1E1E", fg="#FFFFFF", insertbackground="#FFFFFF", relief="flat")
-    custom_entry.pack()
-    custom_entry.insert(0, "Enter custom category")
+    tk.Label(win, text="Custom Category", font=("Segoe UI", 12), bg="#121212", fg="#FFFFFF").grid(row=2, column=0, padx=10, pady=10, sticky="nsew")
+    custom_entry = tk.Entry(win, relief="flat")
+    custom_entry.grid(row=2, column=1, padx=10, pady=10, sticky="nsew")
 
-    tk.Label(win, text="Date", bg="#121212", fg="#FFFFFF").pack()
+    tk.Label(win, text="Date", font=("Segoe UI", 12), bg="#121212", fg="#FFFFFF").grid(row=3, column=0, padx=10, pady=10, sticky="nsew")
     date_entry = DateEntry(win)
-    date_entry.pack()
+    date_entry.grid(row=3, column=1, padx=10, pady=10, sticky="nsew")
 
-    tk.Label(win, text="Description", bg="#121212", fg="#FFFFFF").pack()
-    desc_entry = tk.Entry(win, bg="#1E1E1E", fg="#FFFFFF", insertbackground="#FFFFFF", relief="flat")
-    desc_entry.pack()
+    tk.Label(win, text="Description", font=("Segoe UI", 12), bg="#121212", fg="#FFFFFF").grid(row=4, column=0, padx=10, pady=10, sticky="nsew")
+    desc_entry = tk.Entry(win, relief="flat")
+    desc_entry.grid(row=4, column=1, padx=10, pady=10, sticky="nsew")
 
     def save():
         amount = amount_entry.get()
@@ -76,7 +77,7 @@ def add_expense():
         messagebox.showinfo("Success", "Expense Added!")
         win.destroy()
 
-    tk.Button(win, text="Save", command=save, bg="#1E1E1E", fg="#FFFFFF", activebackground="#2C2C2C", activeforeground="#FFFFFF", relief="flat").pack(pady=10)
+    tk.Button(win, text="Save", command=save, width=15,height=2, bg="#1E1E1E", fg="#FFFFFF", activebackground="#2C2C2C", activeforeground="#FFFFFF", relief="flat").grid(row=5, column=0, columnspan=2, pady=10)
 
 
 # ---------------- VIEW EXPENSES ----------------
@@ -120,7 +121,7 @@ def view_expenses():
         tree.delete(selected[0])
         messagebox.showinfo("Deleted", "Expense removed")
 
-    tk.Button(win, text="Delete Selected", command=delete_selected, bg="#1E1E1E", fg="#FFFFFF", activebackground="#2C2C2C", activeforeground="#FFFFFF", relief="flat").pack(pady=5)
+    tk.Button(win, text="Delete Selected", command=delete_selected, bg="#1E1E1E", fg="#FFFFFF", activebackground="#2C2C2C", activeforeground="#FFFFFF", relief="flat").pack(pady=10)
 
 
 # ---------------- CLEAR DATA ----------------
@@ -183,8 +184,9 @@ def set_budget():
     win.geometry("350x200")
     win.configure(bg="#121212")
 
+    tk.Label(win, text="Enter Budget",font=("Segoe UI", 12), bg="#121212", fg="#FFFFFF").grid(row=0, column=0, padx=10, pady=10, sticky="nsew")
     entry = tk.Entry(win, bg="#1E1E1E", fg="#FFFFFF", insertbackground="#FFFFFF", relief="flat")
-    entry.pack(pady=10)
+    entry.grid(row=0, column=1, padx=10, pady=10, sticky="nsew")
 
     def save():
         try:
@@ -194,7 +196,7 @@ def set_budget():
         except:
             messagebox.showerror("Error", "Invalid input")
 
-    tk.Button(win, text="Save", command=save, bg="#1E1E1E", fg="#FFFFFF", activebackground="#2C2C2C", activeforeground="#FFFFFF", relief="flat").pack()
+    tk.Button(win, text="Save", command=save,width=15,height=2, bg="#1E1E1E", fg="#FFFFFF", activebackground="#2C2C2C", activeforeground="#FFFFFF", relief="flat").grid(row=1, column=0, columnspan=2, pady=10)
 
 
 # ---------------- GRAPHS ----------------
@@ -207,16 +209,16 @@ def show_graphs():
 
     names = list(cat.keys())
     values = list(cat.values())
-
+    plt.style.use("dark_background")
     plt.figure(figsize=(10, 5))
 
     plt.subplot(1, 2, 1)
     plt.bar(names, values)
-    plt.title("Spending")
+    plt.title("Spending", fontsize=14)
 
     plt.subplot(1, 2, 2)
-    plt.pie(values, labels=names, autopct="%1.1f%%")
-    plt.title("Distribution")
+    plt.pie(values, labels=names, autopct="%1.1f%%",colors=plt.cm.Set2.colors)
+    plt.title("Distribution", fontsize=14)
 
     plt.tight_layout()
     plt.show()
@@ -224,26 +226,26 @@ def show_graphs():
 btn_style = {"font": ("Segoe UI", 12), "width": 22,"padx": 10, "pady": 10,"relief":"flat","bg":"#1E1E1E", 
     "fg":"#FFFFFF", "activebackground":"#2C2C2C", "activeforeground":"#FFFFFF"}
 
-buttons = [
-    ("ADD EXPENSE",      add_expense),
-    ("VIEW EXPENSES",    view_expenses),
-    ("SET BUDGET",       set_budget),
-    ("SHOW ANALYSIS",    show_analysis),
-    ("SHOW GRAPHS",      show_graphs),
-    ("CLEAR ALL DATA",   clear_all),
-    ("EXIT",             root.quit)
-]
+# buttons = [
+#     ("ADD EXPENSE",      add_expense),
+#     ("VIEW EXPENSES",    view_expenses),
+#     ("SET BUDGET",       set_budget),
+#     ("SHOW ANALYSIS",    show_analysis),
+#     ("SHOW GRAPHS",      show_graphs),
+#     ("CLEAR ALL DATA",   clear_all),
+#     ("EXIT",             root.quit)
+# ]
 
-for label, cmd in buttons:
-    tk.Button(frame, text=label, command=cmd, **btn_style).pack(pady=5, fill="x")
+# for label, cmd in buttons:
+#     tk.Button(frame, text=label, command=cmd, **btn_style).pack(pady=5, fill="x")
 
 # ---------------- BUTTONS ----------------
-# tk.Button(frame, text="ADD EXPENSE", command=add_expense, **btn_style).pack(pady=5)
-# tk.Button(frame, text="VIEW EXPENSES", command=view_expenses, **btn_style).pack(pady=5)
-# tk.Button(frame, text="SET BUDGET", command=set_budget, **btn_style).pack(pady=5)
-# tk.Button(frame, text="SHOW ANALYSIS", command=show_analysis, **btn_style).pack(pady=5)
-# tk.Button(frame, text="SHOW GRAPHS", command=show_graphs, **btn_style).pack(pady=5)
-# tk.Button(frame, text="CLEAR ALL DATA", command=clear_all, **btn_style).pack(pady=5)
-# tk.Button(frame, text="EXIT", command=root.quit, **btn_style).pack(pady=5)
+tk.Button(frame, text="ADD EXPENSE", command=add_expense, **btn_style).pack(pady=5)
+tk.Button(frame, text="VIEW EXPENSES", command=view_expenses, **btn_style).pack(pady=5)
+tk.Button(frame, text="SET BUDGET", command=set_budget, **btn_style).pack(pady=5)
+tk.Button(frame, text="SHOW ANALYSIS", command=show_analysis, **btn_style).pack(pady=5)
+tk.Button(frame, text="SHOW GRAPHS", command=show_graphs, **btn_style).pack(pady=5)
+tk.Button(frame, text="CLEAR ALL DATA", command=clear_all, **btn_style).pack(pady=5)
+tk.Button(frame, text="EXIT", command=root.quit, **btn_style).pack(pady=5)
 
 root.mainloop()
