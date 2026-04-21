@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis | Smart Finance System{% endblock %}
+{% block eyebrow %}Analysis{% endblock %}
+{% block page_title %}Spending analysis{% endblock %}
+{% block page_summary %}Review the latest month’s spending and category distribution. Monthly trend details now have their own summary page.{% endblock %}
+
+{% block content %}
+<section class="metrics-strip">
+    <article class="metric-card metric-feature">
+        <p class="metric-label">Monthly spending{% if analysis.active_month %} ({{ analysis.active_month }}){% endif %}</p>
+        <p class="metric-value">₹{{ "%.2f"|format(analysis.total) }}</p>
+    </article>
+    <article class="metric-card">
+        <p class="metric-label">Highest category</p>
+        <p class="metric-value">{{ analysis.highest_category or "N/A" }}</p>
+    </article>
+    <article class="metric-card">
+        <p class="metric-label">Budget alert</p>
+        <p class="metric-status">{{ analysis.alert }}</p>
+    </article>
+    <article class="metric-card">
+        <p class="metric-label">Remaining this month</p>
+        <p class="metric-value">₹{{ "%.2f"|format(analysis.remaining) }}</p>
+    </article>
+</section>
+
+<section class="dashboard-grid charts-layout-single">
+    <article class="surface">
+        <div class="section-heading">
+            <div>
+                <p class="section-kicker">Breakdown</p>
+                <h3>Category totals{% if analysis.active_month %} for {{ analysis.active_month }}{% endif %}</h3>
+            </div>
+        </div>
+        {% if analysis.category_totals %}
+            <div class="stack-list">
+                {% for category, amount in analysis.category_totals.items() %}
+                    <div class="stack-row">
+                        <span>{{ category }}</span>
+                        <strong>₹{{ "%.2f"|format(amount) }}</strong>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-copy">No category data yet.</p>
+        {% endif %}
+    </article>
+</section>
+
+<section class="charts-layout">
+    <article class="surface">
+        <div class="section-heading">
+            <div>
+                <p class="section-kicker">Charts</p>
+                <h3>Category bar chart{% if analysis.active_month %} for {{ analysis.active_month }}{% endif %}</h3>
+            </div>
+        </div>
+        {% if chart_data.category_labels %}
+            <div class="chart-block">
+                <canvas id="analysisBarChart"></canvas>
+            </div>
+        {% else %}
+            <p class="empty-copy">No chart data yet.</p>
+        {% endif %}
+    </article>
+
+    <article class="surface">
+        <div class="section-heading">
+            <div>
+                <p class="section-kicker">Distribution</p>
+                <h3>Category pie chart{% if analysis.active_month %} for {{ analysis.active_month }}{% endif %}</h3>
+            </div>
+        </div>
+        {% if chart_data.category_labels %}
+            <div class="chart-block">
+                <canvas id="analysisPieChart"></canvas>
+            </div>
+        {% else %}
+            <p class="empty-copy">No category data yet.</p>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    window.renderExpenseCharts({
+        mode: "analysis",
+        chartData: {{ chart_data|tojson }}
+    });
+</script>
+{% endblock %}

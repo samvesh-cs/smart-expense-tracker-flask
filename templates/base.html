@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Finance System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand-block">
+                <p class="brand-mark">Smart Finance</p>
+                <h1>Expense Tracker</h1>
+                <p class="brand-copy">A focused workspace for tracking spending, checking budget usage, and reviewing trends.</p>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Main navigation">
+                <a href="{{ url_for('home') }}" class="{% if request.endpoint == 'home' %}active{% endif %}">
+                    <span class="nav-label">Dashboard</span>
+                    <span class="nav-hint">Overview and charts</span>
+                </a>
+                <a href="{{ url_for('expenses') }}" class="{% if request.endpoint == 'expenses' or request.endpoint == 'remove_expense' %}active{% endif %}">
+                    <span class="nav-label">Expenses</span>
+                    <span class="nav-hint">Add, review, and delete entries</span>
+                </a>
+                <a href="{{ url_for('budget') }}" class="{% if request.endpoint == 'budget' %}active{% endif %}">
+                    <span class="nav-label">Budget</span>
+                    <span class="nav-hint">Set monthly spending limits</span>
+                </a>
+                <a href="{{ url_for('analysis') }}" class="{% if request.endpoint == 'analysis' %}active{% endif %}">
+                    <span class="nav-label">Analysis</span>
+                    <span class="nav-hint">Current month category insights</span>
+                </a>
+                <a href="{{ url_for('monthly_summary') }}" class="{% if request.endpoint == 'monthly_summary' %}active{% endif %}">
+                    <span class="nav-label">Monthly Summary</span>
+                    <span class="nav-hint">Month-wise spending vs budget</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="main-panel">
+            <header class="page-header">
+                <div>
+                    <p class="eyebrow">{% block eyebrow %}Finance Workspace{% endblock %}</p>
+                    <h2>{% block page_title %}Smart Finance System{% endblock %}</h2>
+                </div>
+                <p class="page-summary">{% block page_summary %}Monitor spending with a cleaner day-to-day workflow.{% endblock %}</p>
+            </header>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack">
+                        {% for category, message in messages %}
+                            <div class="flash-message flash-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <section class="content-area">
+                {% block content %}{% endblock %}
+            </section>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

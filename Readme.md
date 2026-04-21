@@ -1,165 +1,160 @@
 # Smart Finance System
 
-> A personal expense tracker built with Python and Tkinter.
+Smart Finance System is a beginner-friendly Flask expense tracker. It helps you add expenses, set a monthly budget, review spending, and see interactive charts using Chart.js.
 
----
+## What This Project Does
 
-## Table of Contents
+- Add expenses with amount, category, date, and description
+- View all saved expenses in a clean table
+- Delete expenses
+- Set a monthly budget
+- See budget alerts
+- Review category totals and monthly summaries
+- View interactive bar, pie, and line charts
 
-- [Project Overview](#project-overview)
-- [Project Structure](#project-structure)
-- [Features](#features)
-- [Technologies Used](#technologies-used)
-- [Installation](#installation)
-- [How to Run](#how-to-run)
-- [How to Use](#how-to-use)
-- [Course Outcome Mapping](#course-outcome-mapping)
-- [Future Improvements](#future-improvements)
+## Updated Project Structure
 
----
-
-## Project Overview
-
-Smart Finance System is a desktop GUI application that helps students and individuals
-track their daily expenses, set a monthly budget, and visualize their spending habits
-through charts and an analysis report.
-
-Built as a first-year engineering mini project using only Python and its standard/popular
-libraries — no database, no web framework, no complexity.
-
----
-
-## Project Structure
-
-```
-finance_app/
-│
-├── main.py              → GUI, user interaction, all windows and buttons
-├── data.py              → File handling (CSV read/write, budget storage)
-├── logic.py             → Calculations (totals, categories, alerts, monthly summary)
-├── requirements.txt     → All third-party libraries needed to run the project
-├── expenses.csv         → Auto-created when first expense is saved
-└── budget.txt           → Auto-created when budget is set
+```text
+smart_expense_tracker/
+├── app.py
+├── requirements.txt
+├── Readme.md
+├── data/
+│   ├── budget.txt
+│   └── expenses.csv
+├── finance_app/
+│   ├── __init__.py
+│   ├── data.py
+│   └── logic.py
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       └── charts.js
+└── templates/
+    ├── analysis.html
+    ├── base.html
+    ├── budget.html
+    ├── expenses.html
+    └── index.html
 ```
 
-| File | Responsibility |
-|------|---------------|
-| `main.py` | Everything the user sees and clicks |
-| `data.py` | Everything related to reading and writing files |
-| `logic.py` | Everything related to calculations and analysis |
-| `requirements.txt` | Lists all libraries so anyone can install them in one command |
+## Why This Structure Is Better
 
----
+- `app.py` keeps Flask routes in one place
+- `finance_app/data.py` handles file storage only
+- `finance_app/logic.py` handles calculations only
+- `templates/` stores all HTML files
+- `static/css/` stores styling files
+- `static/js/` stores JavaScript files
+- `data/` stores runtime files like CSV and budget values
 
-## Features
-
-| Feature | Description |
-|---------|-------------|
-| Add Expense | Enter amount, category, date, and description |
-| Custom Category | Type your own category when "Others" is selected |
-| View Expenses | Scrollable table with row deletion |
-| Set Budget | Save a monthly budget limit |
-| Budget Alerts | Three states: Within Budget / Near Limit (80%) / Exceeded |
-| Financial Analysis | Total spending, category breakdown, budget usage |
-| Monthly Summary | Expenses grouped and totalled by month |
-| Bar Chart | Category-wise spending visualization |
-| Pie Chart | Expense distribution by percentage |
-| Clear All Data | Wipes all expense records after confirmation |
-
----
+This is cleaner than mixing data files, code files, and static files in the same folder.
 
 ## Technologies Used
 
-| Library | Version | Purpose | Type |
-|---------|---------|---------|------|
-| `tkinter` | Built-in | Main GUI framework | Python built-in |
-| `ttk` | Built-in | Styled widgets (Treeview, Combobox) | Python built-in |
-| `csv` | Built-in | Reading and writing expense data | Python built-in |
-| `os` | Built-in | File existence and size checks | Python built-in |
-| `tkcalendar` | 1.6.1 | Date picker widget | Third-party |
-| `matplotlib` | 3.10.8 | Bar chart and pie chart | Third-party |
-| `pillow` | 12.2.0 | Image support (used by tkcalendar) | Third-party |
-| `numpy` | 2.4.4 | Numerical support (used by matplotlib) | Third-party |
-
----
+- Python
+- Flask
+- Pandas
+- HTML
+- CSS
+- JavaScript
+- Chart.js
 
 ## Installation
 
-### Step 1 — Make sure Python is installed
+1. Create and activate a virtual environment
 
 ```bash
-python --version
+python -m venv .venv
 ```
 
-You need Python 3.7 or higher.
+Windows PowerShell:
 
-### Step 2 — Install all required libraries using requirements.txt
+```bash
+.\.venv\Scripts\Activate.ps1
+```
+
+2. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-This installs everything at once — `tkcalendar`, `matplotlib`, and all their dependencies.
+## How To Run
 
-### Step 3 — Place all files in the same folder
-
-```
-main.py   data.py   logic.py   requirements.txt
-```
-
----
-
-## How to Run
-
-Open a terminal, navigate to the project folder, and run:
+From the project folder:
 
 ```bash
-python main.py
+python app.py
 ```
 
-> `expenses.csv` and `budget.txt` are created automatically the first time
-> you save an expense or set a budget. You do not need to create them manually.
+Then open the local Flask URL shown in the terminal, usually:
 
----
+```text
+http://127.0.0.1:5000
+```
 
-## How to Use
+## Main Routes
 
-**Add Expense** — Click Add Expense, fill in the amount, category, date, and description, then click Save.
+- `/` : Dashboard with summary cards and charts
+- `/expenses` : Add, view, and delete expenses
+- `/budget` : Set budget and check budget status
+- `/analysis` : See category totals, monthly summary, and charts
 
-**View / Delete** — Click View Expenses to see all records. Select any row and click Delete Selected to remove it.
+## Features Included
 
-**Set Budget** — Click Set Budget, enter a number (e.g. `5000`), and save.
+### 1. Add Expense
 
-**Analysis** — Click Show Analysis to see your total spending, budget usage, category breakdown, and monthly summary.
+You can enter:
 
-**Graphs** — Click Show Graphs to open a bar chart and pie chart side by side.
+- Amount
+- Category
+- Custom category
+- Date
+- Description
 
----
+### 2. View Expenses
 
-## Course Outcome Mapping
+The expenses page shows all saved records in a table with a delete button for each row.
 
-| CO | Description | How This Project Satisfies It |
-|----|-------------|-------------------------------|
-| CO1 | 21st century engineer skills | Built a real working tool that solves a real problem |
-| CO2 | Basic Python programming | Functions, loops, conditionals, dictionaries, lists used throughout |
-| CO3 | Python packages | `tkcalendar`, `matplotlib`, `csv`, `os`, `tkinter` all used |
-| CO4 | Data analytics and visualization | Category totals, monthly summary, bar chart, pie chart |
-| CO5 | GUI application development | Full Tkinter GUI with Treeview, Combobox, DateEntry |
-| CO6 | Creativity in problem solving | Budget progress tracking, monthly trend analysis |
+### 3. Budget Management
 
----
+You can save a monthly budget and compare it with your total spending.
+
+### 4. Analysis
+
+The analysis page shows:
+
+- Total spending
+- Highest category
+- Category totals
+- Monthly summary
+- Remaining budget
+
+### 5. Interactive Charts
+
+The application uses Chart.js for:
+
+- Bar chart for category-wise expenses
+- Pie chart for spending distribution
+- Line chart for monthly trend
+
+## Notes
+
+- Expense records are stored in `data/expenses.csv`
+- Budget is stored in `data/budget.txt`
+- The CSV loader also tries to recover simple malformed rows from older saves
 
 ## Future Improvements
 
-- Add income tracking alongside expenses
-- Export data to Excel or PDF
-- Add a line graph for spending trends over time
-- Password-protect the app
-
----
+- Add edit-expense feature
+- Replace CSV storage with SQLite
+- Add filters by date and category
+- Add user login for multi-user support
 
 ## Author
 
 **Project:** Smart Finance System  
-**Course:** Python Programming (First Year Engineering)  
+**Type:** Flask mini project  
 **Language:** Python 3.x

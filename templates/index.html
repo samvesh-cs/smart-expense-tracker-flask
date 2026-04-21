@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Smart Finance System{% endblock %}
+{% block eyebrow %}Dashboard{% endblock %}
+{% block page_title %}Spending overview{% endblock %}
+{% block page_summary %}See the current month’s spending first, then review category distribution and the budget relation for that month.{% endblock %}
+
+{% block content %}
+<section class="metrics-strip">
+    <article class="metric-card metric-feature">
+        <p class="metric-label">Current month expenses{% if analysis.active_month %} ({{ analysis.active_month }}){% endif %}</p>
+        <p class="metric-value">₹{{ "%.2f"|format(analysis.total) }}</p>
+        <p class="metric-note">Spending recorded for the latest month in your data.</p>
+    </article>
+    <article class="metric-card">
+        <p class="metric-label">Monthly budget</p>
+        <p class="metric-value">₹{{ "%.2f"|format(analysis.budget) }}</p>
+        <p class="metric-note">Your saved limit for each month.</p>
+    </article>
+    <article class="metric-card">
+        <p class="metric-label">Budget used this month</p>
+        <p class="metric-value">{{ "%.1f"|format(analysis.percent_used) }}%</p>
+        <div class="progress-track">
+            <span class="progress-fill" style="width: {{ [analysis.percent_used, 100]|min }}%;"></span>
+        </div>
+    </article>
+    <article class="metric-card">
+        <p class="metric-label">Status</p>
+        <p class="metric-status">{{ analysis.alert }}</p>
+        <p class="metric-note">Budget status updates automatically from your saved values.</p>
+    </article>
+</section>
+
+<section class="dashboard-grid">
+    <article class="surface surface-wide">
+        <div class="section-heading">
+            <div>
+                <p class="section-kicker">Summary</p>
+                <h3>Category snapshot{% if analysis.active_month %} for {{ analysis.active_month }}{% endif %}</h3>
+            </div>
+        </div>
+        {% if analysis.category_totals %}
+            <div class="summary-pills">
+                {% for category, amount in analysis.category_totals.items() %}
+                    <div class="summary-pill">
+                        <span>{{ category }}</span>
+                        <strong>₹{{ "%.2f"|format(amount) }}</strong>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-copy">Add expenses to see the category summary.</p>
+        {% endif %}
+    </article>
+
+    <article class="surface">
+        <div class="section-heading">
+            <div>
+                <p class="section-kicker">Insight</p>
+                <h3>Top category this month</h3>
+            </div>
+        </div>
+        <p class="focus-value">{{ analysis.highest_category or "Not available" }}</p>
+        <p class="muted-copy">This is the category with the highest spending in the current month view.</p>
+    </article>
+</section>
+
+<section class="charts-layout">
+    <article class="surface">
+        <div class="section-heading">
+            <div>
+                <p class="section-kicker">Charts</p>
+                <h3>Category expenses{% if analysis.active_month %} for {{ analysis.active_month }}{% endif %}</h3>
+            </div>
+        </div>
+        {% if chart_data.category_labels %}
+            <div class="chart-block">
+                <canvas id="dashboardBarChart"></canvas>
+            </div>
+        {% else %}
+            <p class="empty-copy">No expense data available for charts yet.</p>
+        {% endif %}
+    </article>
+
+    <article class="surface">
+        <div class="section-heading">
+            <div>
+                <p class="section-kicker">Distribution</p>
+                <h3>Category share{% if analysis.active_month %} for {{ analysis.active_month }}{% endif %}</h3>
+            </div>
+        </div>
+        {% if chart_data.category_labels %}
+            <div class="chart-block">
+                <canvas id="dashboardPieChart"></canvas>
+            </div>
+        {% else %}
+            <p class="empty-copy">No category distribution available yet.</p>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    window.renderExpenseCharts({
+        mode: "dashboard",
+        chartData: {{ chart_data|tojson }}
+    });
+</script>
+{% endblock %}

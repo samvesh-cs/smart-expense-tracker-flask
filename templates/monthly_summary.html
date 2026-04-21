@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Monthly Summary | Smart Finance System{% endblock %}
+{% block eyebrow %}Monthly Summary{% endblock %}
+{% block page_title %}Month-wise budget summary{% endblock %}
+{% block page_summary %}See each month’s spending against the monthly budget limit and review the overall trend in one place.{% endblock %}
+
+{% block content %}
+<section class="charts-layout charts-layout-single">
+    <article class="surface">
+        <div class="section-heading">
+            <div>
+                <p class="section-kicker">Trend</p>
+                <h3>Monthly spending vs budget</h3>
+            </div>
+        </div>
+        {% if chart_data.monthly_labels %}
+            <div class="chart-block chart-block-tall">
+                <canvas id="monthlySummaryLineChart"></canvas>
+            </div>
+        {% else %}
+            <p class="empty-copy">No monthly chart yet.</p>
+        {% endif %}
+    </article>
+</section>
+
+<section class="charts-layout charts-layout-single">
+    <article class="surface">
+        <div class="section-heading">
+            <div>
+                <p class="section-kicker">Summary</p>
+                <h3>Month-wise spending details</h3>
+            </div>
+        </div>
+        {% if monthly_summary %}
+            <div class="stack-list">
+                {% for item in monthly_summary %}
+                    <div class="stack-row">
+                        <div>
+                            <strong>{{ item.month }}</strong>
+                            <div class="stack-subtext">
+                                Spending: ₹{{ "%.2f"|format(item.total) }} | Budget: ₹{{ "%.2f"|format(item.budget) }}
+                            </div>
+                            <div class="stack-subtext">
+                                Used: {{ "%.1f"|format(item.percent_used) }}% | Remaining: ₹{{ "%.2f"|format(item.remaining) }}
+                            </div>
+                        </div>
+                        <strong>{{ item.alert }}</strong>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-copy">No monthly summary yet.</p>
+        {% endif %}
+    </article>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    window.renderExpenseCharts({
+        mode: "monthly-summary",
+        chartData: {{ chart_data|tojson }}
+    });
+</script>
+{% endblock %}
